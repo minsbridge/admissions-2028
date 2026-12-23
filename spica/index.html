@@ -93,6 +93,9 @@ svg text{font-family:inherit;fill:var(--ink)}svg .sf{fill:var(--soft)}svg .bd{fi
 [hidden]{display:none!important}
 @media(max-width:900px){form{grid-template-columns:1fr 1fr}.r{grid-template-columns:minmax(0,1fr) auto}.r.h{display:none}.r .c1{grid-column:1}.r .c2{grid-column:1}.r .c3,.r .c4,.r .c5{grid-column:1/-1}.r .c6{grid-column:2;grid-row:1}}
 @media(max-width:600px){#chips .gr{display:contents}#chips .gl{padding-inline:13px;font-size:14px}#chips .gr.on .gl:not([aria-pressed=true]){border:2px solid var(--omr);font-weight:600}#chips .gc{display:none}#chips .gr.on .gc{display:flex;flex-wrap:wrap;gap:7px;order:9;width:100%;border-top:1px solid var(--ctl);padding-top:9px}#chips button{min-height:42px!important}form{gap:10px;margin-top:14px}form>:nth-child(-n+2){grid-column:1/-1}}
+.ra>span{display:block;font-size:14px;font-weight:600}#a{display:block;width:100%;margin-top:4px;min-height:46px;padding:8px 30px 8px 12px;border-radius:8px;background:var(--bg);color:var(--ink);text-align:left;font-weight:400;position:relative;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#a::after{content:"▾";position:absolute;right:11px}#a[aria-expanded=true]::after{content:"▴"}
+#rg{background:var(--bg);border:1.5px solid var(--ctl);border-radius:10px;padding:8px 14px 12px;margin-top:10px}#rg .sd{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 10px;align-items:start;border-bottom:1px solid var(--line);padding:3px 0}#rg .sd>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:0 10px}#rg button{min-height:36px;padding:2px 13px;font-size:15px}#rg .sd>button{margin-top:3px;padding-inline:4px}#rg label{display:inline-flex;align-items:center;gap:8px;min-height:42px;font-size:16px;font-weight:400;cursor:pointer}#rg input{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--omr);flex:none}#rg small{font-size:13px;color:var(--soft)}#rg .rf{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding-top:10px}#rg .rf p{flex:1 1 300px}#rg .rf button{min-height:44px}#rg .rf [data-z]{background:var(--omr);color:var(--on)}#au button{min-height:32px;padding:1px 10px;font-size:14px;margin:3px 4px 0 0}
+@media(max-width:600px){#rg{padding-inline:10px}#rg .sd{grid-template-columns:74px minmax(0,1fr)}#rg .sd>button{font-size:14px}#rg .sd>div{grid-template-columns:1fr 1fr;gap:0 4px}#rg label{gap:6px}}
 </style>
 </head>
 <body>
@@ -104,8 +107,9 @@ svg text{font-family:inherit;fill:var(--ink)}svg .sf{fill:var(--soft)}svg .bd{fi
 <label for="q">학과나 대학<input id="q" type="search" autocomplete="off" placeholder="예: 간호, 컴퓨터, 인천대"></label>
 <fieldset><legend id="gl">학생 내신</legend><div class="g"><input id="g" inputmode="decimal" aria-labelledby="gl" placeholder="예: 1.8" autocomplete="off"><select id="s" aria-label="등급제"><option value="5">5등급제</option><option value="9">9등급제</option></select></div></fieldset>
 <label for="u">대학<select id="u"></select></label>
-<label for="a">지역<select id="a"><option value="">전국</option><option value="0">서울</option><option value="1">경기·인천</option><option value="2">그 밖의 지역</option></select></label>
+<div class="ra"><span id="al">지역 (여러 곳 선택)</span><button type="button" id="a" aria-expanded="false" aria-controls="rg" aria-labelledby="al a">전국</button></div>
 </form>
+<div id="rg" role="group" aria-label="지역 고르기" hidden></div>
 <div class="chips" id="chips"></div>
 </div></header>
 <main class="w">
@@ -114,6 +118,7 @@ svg text{font-family:inherit;fill:var(--ink)}svg .sf{fill:var(--soft)}svg .bd{fi
 <details id="pl" class="d pbox" hidden><summary></summary><div></div></details>
 <div class="bar"><h2 id="cnt" role="status" style="margin:0"></h2><div class="seg" id="vw" role="group" aria-label="보기"><button type="button" data-w="l">목록</button><button type="button" data-w="t">3년 추이</button><button type="button" data-w="m">한눈표</button></div><label for="o">정렬<select id="o"><option value="cut">합격선 높은 순</option><option value="near">내신과 가까운 순</option><option value="rate">경쟁률 낮은 순</option></select></label></div>
 <p class="n" id="ap" style="margin-bottom:8px"></p>
+<p class="n" id="au" style="margin-bottom:8px" hidden></p>
 <p class="n" id="gx" style="margin-bottom:8px" hidden></p>
 <div class="chips" id="vf" style="margin:0 0 10px" hidden></div>
 <div class="ezb" id="ez" hidden></div>
@@ -218,7 +223,7 @@ const cats=n=>{const one=t=>{const m=t.match(/^[^()]*(?:학부|계열|학과|과
  const p=/(?:학과|학부|\))·/.test(n)?n.split(/(?<=학과|학부|\))·/):[n],a=[...new Set(p.flatMap(one))];return a.length?a:[G.length-1]};
 const gH=o=>S.G<0||(S.G<100?o.gc.includes(S.G):o.gc.some(i=>i>=GJ[S.G-100][0]&&i<GJ[S.G-100][1])),gN=()=>S.G<0?'전체 분야':S.G<100?G[S.G][0]+' 분야':GR[S.G-100][0]+' 계열';
 const T=[['교과','교과'],['종합','종합'],['논술','논술'],['기회','기회균형·농어촌'],['정시','정시']];
-let S={q:'',e:'',g:'',s:'5',u:'',a:'',t:'교과',o:'cut',G:-1,v:'',w:'l',pick:[],n:30};
+let S={q:'',e:'',g:'',s:'5',u:'',a:[],t:'교과',o:'cut',G:-1,v:'',w:'l',pick:[],n:30};
 const isT=t=>S.t===t||S.t===''&&(t==='교과'||t==='종합'),js=()=>S.t==='정시',five=()=>S.s==='5'&&!js();
 const grade=()=>{const x=parseFloat(String(S.g).replace(',','.'));return js()?(x>10&&x<=100?x:null):x>=1&&x<=+S.s?x:null};
 function verdict(o,g){if(g==null||o.k==null||o.ez||o.ty==='논술'||js()!==o.js)return null;
@@ -235,10 +240,16 @@ const GN=G.map(()=>0);{const M={};for(const o of L){o.gc=M[o.n]??=cats(o.n);for(
 for(const o of L){const v=o.h?[o.h[2],o.h[0]].filter(z=>z!=null):[],c=o.h?.[5]??o.k;if(!o.js&&c!=null&&v.length&&v.every(z=>Math.abs(z-c)>1))o.od=[o.h[0]!=null?2025:2024,v[v.length-1],[...v,c].reduce((a,b)=>a+b)/(v.length+1)]}
 const key=o=>o.k==null?1e6:o.js?-o.k:o.od?o.od[2]:o.k;
 const odd=o=>o.od?`<p class="od">${o.od[0]}학년도 ${f2(o.od[1])}에서 크게 달라짐</p>`:'';
-let oth=null;
+/* 지역: 시·도. 학과마다 실제 캠퍼스 위치로 정하고, 두 곳에서 수업하면 양쪽에 모두 넣음 */
+const BL=[['수도권','서울 경기 인천'],['충청권','대전 세종 충북 충남'],['호남권','광주 전북 전남'],['영남권','대구 부산 울산 경북 경남'],['강원·제주','강원 제주']].map(([n,s])=>[n,s.split(' ')]),SD=BL.flatMap(x=>x[1]),CT={성남:'경기',수원:'경기',용인:'경기',안산:'경기',안양:'경기',고양:'경기',천안:'충남',청주:'충북',세종시:'세종'};
+const la=c=>[...new Set([c[1],...(c[3]||[])].flatMap(t=>t.split(', ')).map(t=>t.split(' ')[0]).map(a=>CT[a]||a).filter(a=>SD.includes(a)))];
+const UA=D.univ.map(u=>[...new Set(u[6].flatMap(la))]);{const M=new Map;for(const o of L){if(!M.has(o.lc))M.set(o.lc,la(o.lc));o.as=M.get(o.lc)}}
+const HS=new Set(L.flatMap(o=>o.as)),inA=v=>!S.a.length||v.some(k=>S.a.includes(k)),all=v=>v.every(k=>S.a.includes(k));
+const aL=()=>!S.a.length||all(SD)?['전국']:BL.flatMap(([n,v])=>v.length>1&&all(v)?[n]:v.filter(k=>S.a.includes(k))),aS=n=>{const x=aL();return x.slice(0,n).join(', ')+(x.length>n?` 외 ${x.length-n}곳`:'')};
+let oth=null,nr=[];
 function found(){const q=S.q.trim().toLowerCase().split(/\s+/).filter(Boolean),g=grade();
- const hit=o=>(!S.u||o.ui===+S.u)&&(S.a===''||o.ar===+S.a)&&gH(o)&&q.every(w=>o.s.includes(w)),ot={'교과':'종합','종합':'교과'}[S.t];oth=ot?[ot,L.filter(o=>o.ty===ot&&hit(o)).length]:null;
- let r=L.filter(o=>isT(o.ty)&&hit(o));
+ const hit=o=>(!S.u||o.ui===+S.u)&&gH(o)&&q.every(w=>o.s.includes(w)),ot={'교과':'종합','종합':'교과'}[S.t];oth=ot?[ot,L.filter(o=>o.ty===ot&&hit(o)&&inA(o.as)).length]:null;
+ nr=L.filter(o=>isT(o.ty)&&hit(o));let r=nr.filter(o=>inA(o.as));
  const base=r;if(S.e)r=r.filter(o=>o.ez&&o.k!=null);if(g!=null&&S.v!=='')r=r.filter(o=>verdict(o,g)===+S.v);
  const d=o=>o.k==null?1e6:five()?(o.c==null?9:Math.abs(o.c-g)):Math.abs(o.k-g);
  r.sort(S.o==='near'&&g!=null?(a,b)=>d(a)-d(b):S.o==='rate'?(a,b)=>(a.ra??1e9)-(b.ra??1e9):(a,b)=>key(a)-key(b));if(S.o!=='rate')r.sort((a,b)=>rk(a)-rk(b));return[r,base]}
@@ -324,11 +335,25 @@ function draw(){const g=grade(),[r0,base]=found(),m=S.w==='m',tr=S.w==='t',r=tr?
  $('vf').hidden=$('gx').hidden=g==null||S.t==='논술';if(g!=null){const n=five()?to9(g):null,nn=n==null?'':g<1.5?f1(n-.1)+'~'+f1(n):f1(n);$('gx').textContent=js()?'백분위는 숫자가 클수록 좋은 성적입니다.':`등급은 숫자가 작을수록 좋은 성적입니다.${five()?g<=1?' 5등급제 1.00 = 9등급제 약 1.3~1.4 또는 더 좋은 성적(추정).':n!=null?` 5등급제 ${f2(g)} = 9등급제 약 ${nn}(추정).`:'':''} 비교 대상은 2026학년도 합격자이며 합격 예측이 아닙니다.`}if(g!=null)$('vf').innerHTML=[['','전체'],['1',VN[1]],['0',VN[0]],['-1',VN[-1]]].map(([k,n])=>`<button type="button" data-v="${k}" aria-pressed="${S.v===k}">${n} ${k===''?base.length:base.filter(o=>verdict(o,g)===+k).length}</button>`).join('');
  $('ln').textContent=tr||js()?'':five()?'막대의 왼쪽 끝은 1등급, 오른쪽 끝은 5등급':'막대의 왼쪽 끝은 1등급, 오른쪽 끝은 9등급';$('axh').textContent=(js()?'백분위':five()?'5등급제':'9등급제')+' 위치'+(g!=null&&S.t!=='논술'?' (세로줄이 학생)':'');
  const none=S.u!==''&&!D.univ[S.u][5];
- $('cnt').textContent=r.length?`모집단위 ${r.length.toLocaleString()}개${tr&&r0.length>r.length?` (한 해 성적만 있는 ${(r0.length-r.length).toLocaleString()}개 제외)`:''}`:tr&&r0.length?`두 해 이상 이어지는 성적이 없습니다. 목록 보기에서 ${r0.length.toLocaleString()}개를 볼 수 있습니다.`:none?'이 대학은 2026 합격자 성적을 찾지 못했습니다. 위 2028 전형을 보세요.':'맞는 모집단위가 없습니다. 검색어를 줄이거나 분야와 전형 선택을 풀어 보세요.';
- const mj=S.o==='near'&&g!=null&&!m?'내신과 가까운 순':S.o==='rate'&&!m?'경쟁률 낮은 순':js()?'백분위 높은 순':'합격선 높은 순';$('ap').innerHTML=r.length?`보는 중: <strong>${[gN(),S.t===''?'교과와 종합':T.find(x=>x[0]===S.t)[1],S.u!==''?D.univ[S.u][0]:'',S.a!==''?$('a').selectedOptions[0].textContent:'',S.q.trim()?`'${esc(S.q.trim())}' 검색`:'',mj].filter(Boolean).join(' · ')}</strong>`:'';if(oth?.[1])$('ap').innerHTML+=`${r.length?'<br>':''}${oth[0]} ${oth[1].toLocaleString()}개는 꺼져 있습니다. 위의 '${oth[0]}'을 누르면 함께 봅니다.`.replace("'교과'을","'교과'를");
+ $('cnt').textContent=r.length?`모집단위 ${r.length.toLocaleString()}개${tr&&r0.length>r.length?` (한 해 성적만 있는 ${(r0.length-r.length).toLocaleString()}개 제외)`:''}`:tr&&r0.length?`두 해 이상 이어지는 성적이 없습니다. 목록 보기에서 ${r0.length.toLocaleString()}개를 볼 수 있습니다.`:none?'이 대학은 2026 합격자 성적을 찾지 못했습니다. 위 2028 전형을 보세요.':S.a.length&&!S.a.some(k=>HS.has(k))?`${aS(3)}에는 아직 합격자 성적 자료가 있는 대학이 없습니다. 아래 대학의 2028 전형을 보세요.`:nr.length?`고른 지역(${aS(3)})에는 맞는 모집단위가 없습니다. 지역을 전국으로 바꾸면 ${nr.length.toLocaleString()}개가 있습니다.`:'맞는 모집단위가 없습니다. 검색어를 줄이거나 분야와 전형 선택을 풀어 보세요.';
+ const mj=S.o==='near'&&g!=null&&!m?'내신과 가까운 순':S.o==='rate'&&!m?'경쟁률 낮은 순':js()?'백분위 높은 순':'합격선 높은 순';$('ap').innerHTML=r.length?`보는 중: <strong>${[gN(),S.t===''?'교과와 종합':T.find(x=>x[0]===S.t)[1],S.u!==''?D.univ[S.u][0]:'',S.a.length?aS(4):'',S.q.trim()?`'${esc(S.q.trim())}' 검색`:'',mj].filter(Boolean).join(' · ')}</strong>`:'';if(oth?.[1])$('ap').innerHTML+=`${r.length?'<br>':''}${oth[0]} ${oth[1].toLocaleString()}개는 꺼져 있습니다. 위의 '${oth[0]}'을 누르면 함께 봅니다.`.replace("'교과'을","'교과'를");
  const ne=base.filter(o=>rk(o)===1).length;$('ez').hidden=!ne;const al=!S.e&&base.every(o=>rk(o));$('ez').innerHTML=ne?al?'<span><b aria-hidden="true">!</b> 성적이 있는 줄은 모두 유리한 과목만 계산한 값입니다</span>':`<span><b aria-hidden="true">!</b> 유리한 과목만 계산한 ${ne.toLocaleString()}개는 ${S.e?'다른 대학과 직접 비교할 수 없습니다':S.o==='rate'&&!m?'숫자 아래에 표시했습니다':'끝에 따로 모았습니다'}</span><button type="button" aria-pressed="${!!S.e}">${S.e?'전체 보기':'따로 보기'}</button>`:'';
- $('hd').hidden=m||tr||!r.length;$('list').className=tr?'cards':'';{const f=tr?card:o=>row(o,g);cur=m?null:{r,f};$('list').innerHTML=m?map(r,g):eza(r,f)}$('more').hidden=m||r.length<=S.n;watch();spy();plans();cmp()}
-const F=['q','g','s','u','a','o'];
+ reg();$('hd').hidden=m||tr||!r.length;$('list').className=tr?'cards':'';{const f=tr?card:o=>row(o,g);cur=m?null:{r,f};$('list').innerHTML=m?map(r,g):eza(r,f)}$('more').hidden=m||r.length<=S.n;watch();spy();plans();cmp()}
+function reg(){$('a').textContent=aS(3);
+ const w=S.a.length&&S.u===''?D.univ.map((u,i)=>i).filter(i=>!D.univ[i][5]&&inA(UA[i])):[];$('au').hidden=!w.length;$('au').innerHTML=w.length?`이 지역에서 합격자 성적 없이 2028 전형만 있는 대학 ${w.length}곳: ${w.map(i=>`<button type="button" data-u="${i}">${esc(D.univ[i][0])}</button>`).join('')}`:'';
+ const p=$('rg');if(p.hidden)return;
+ if(!p.children.length)p.innerHTML=BL.map(([n,v])=>`<div class="sd" role="group" aria-label="${n}"><button type="button" data-b="${n}">${n}</button><div>${v.map(d=>`<label><input type="checkbox" value="${d}"><span>${d} <small>${HS.has(d)?'':'자료 없음'}</small></span></label>`).join('')}</div></div>`).join('')+'<div class="rf"><p class="n">숫자는 지금 고른 전형과 분야의 모집단위 수입니다. 캠퍼스가 나뉜 대학은 학과가 있는 캠퍼스로 찾고, 두 지역에서 수업하는 학과는 양쪽에 모두 나옵니다.</p><button type="button" data-b="">전국으로</button><button type="button" data-z></button></div>';
+ const c={};for(const o of nr)for(const k of o.as)c[k]=(c[k]||0)+1;
+ for(const e of p.querySelectorAll('input')){e.checked=S.a.includes(e.value);if(HS.has(e.value))e.parentNode.querySelector('small').textContent=(c[e.value]||0).toLocaleString()}
+ for(const [n,v] of BL)p.querySelector(`[data-b="${n}"]`).setAttribute('aria-pressed',all(v));
+ p.querySelector('[data-z]').textContent=`${nr.filter(o=>inA(o.as)).length.toLocaleString()}개 보기`}
+const setA=(v,on)=>{S.a=SD.filter(k=>v.includes(k)?on:S.a.includes(k));S.n=30;draw()},openR=on=>{$('rg').hidden=!on;$('a').setAttribute('aria-expanded',on);if(on)reg()};
+$('a').addEventListener('click',()=>openR($('rg').hidden));
+$('rg').addEventListener('change',e=>setA([e.target.value],e.target.checked));
+$('rg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('z'in b.dataset){openR(false);$('a').focus({preventScroll:true});$('cnt').scrollIntoView({block:'start'})}else if(!b.dataset.b)setA(SD,false);else{const v=BL.find(x=>x[0]===b.dataset.b)[1];setA(v,!all(v))}});
+$('rg').addEventListener('keydown',e=>{if(e.key==='Escape'){openR(false);$('a').focus()}});
+$('au').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.u=b.dataset.u;S.n=30;sync();draw();$('pl').scrollIntoView({block:'start'})}});
+const F=['q','g','s','u','o'];
 function sync(){for(const i of F)$(i).value=S[i]}
 const op=f=>D.univ.map((u,i)=>[u,i]).filter(([u])=>f(u)).map(([u,i])=>`<option value="${i}">${esc(u[0])}</option>`).join('');
 $('u').innerHTML='<option value="">전체</option><optgroup label="합격자 성적 있음">'+op(u=>u[5])+'</optgroup><optgroup label="2028 전형만 있음">'+op(u=>!u[5])+'</optgroup>';
@@ -353,7 +378,7 @@ let tick=0;for(const e of['scroll','resize'])addEventListener(e,()=>{tick||=requ
 $('cx').addEventListener('click',()=>{S.pick=[];draw()});
 $('cp').addEventListener('click',async e=>{const t=S.pick.map(i=>L[i]).map(o=>`[${o.u} ${o.n}]\n`+cmp.R.map(([h,f])=>`${h}: ${f(o)}`).join('\n')).join('\n\n')+'\n\n5등급 값은 9등급제 합격선을 옮긴 추정 범위임. 2028 모집요강 확인 필요.';
  let ok=true;try{await navigator.clipboard.writeText(t)}catch{ok=false}e.target.textContent=ok?'복사했습니다':'복사하지 못했습니다';setTimeout(()=>e.target.textContent='상담 메모로 복사',1800)});
-const start=d=>{if(d&&d.pick)S={...S,...d};sync();draw()};
+const start=d=>{if(d&&d.pick)S={...S,...d,a:Array.isArray(d.a)?d.a:[]};sync();draw()};
 start();
 try{[X,K]=await Promise.all(['plan.json','chg.json'].map(async f=>(await fetch(f)).json()));draw()}catch{$('tip').hidden=false;$('tip').textContent='2028 전형과 요강 변화 자료를 불러오지 못했습니다. 새로 고쳐 보세요.'}
 })();
