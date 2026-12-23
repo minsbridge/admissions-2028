@@ -5,13 +5,9 @@
 - 주소: https://admissions-2028.vercel.app/ (Vercel 배포. 이 저장소의 `main`이 바뀌면 자동으로 다시 배포됩니다.)
 - 자료: [구글 시트](https://docs.google.com/spreadsheets/d/16TjvrDn_qQrgQm2mJYQ8u_8hqxtmdtErENBRvRBtxTk/edit)의 '자료' 탭. 줄을 추가하거나 고치면 페이지를 새로 열 때 반영됩니다. 방법은 '사용법' 탭에 있습니다.
 
-## 스피카 Spica (`spica/`)
+## 스피카 Spica
 
-대학 53곳의 3년 합격자 성적, 해마다 바뀐 모집요강, 2028학년도 전형을 학과별로 비교하는 페이지입니다.
-
-- 주소: https://admissions-2028.vercel.app/spica/ (예전 주소 `/cuts/`로 들어와도 이어집니다.)
-- 자료: `spica/data.json`(합격자 성적), `spica/chg.json`(바뀐 요강), `spica/plan.json`(2028 전형). 구글 시트와는 연결되어 있지 않습니다.
-- 성적은 각 대학이 발표한 입시결과에서 옮겼습니다. 5등급 값은 추정이며 계산 방법과 한계는 페이지 아래에 있습니다. 비영리로만 쓸 수 있습니다.
+별도 저장소로 옮겼습니다. 새 주소는 https://spica-ipsi.vercel.app/ 이고, 예전 주소 `/spica/`와 `/cuts/`로 들어오면 새 주소로 이어집니다.
 
 ## 시트를 다른 계정으로 옮길 때
 
