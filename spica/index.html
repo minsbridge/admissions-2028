@@ -99,6 +99,8 @@ svg text{font-family:inherit;fill:var(--ink)}svg .sf{fill:var(--soft)}svg .bd{fi
 .un{color:var(--omr);font-weight:700}#ct tr:first-child th{font-size:16px;font-weight:700}.r .c1 h3,.cards h3{font-size:18px}.pr>div{padding-inline:6px 4px}.pr .n{letter-spacing:-.4px}
 .fc{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;font-size:16px;font-weight:600;cursor:pointer}.fc input{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--omr);flex:none}.fc small{font-size:13px;font-weight:400;color:var(--soft)}
 #fb{padding:14px 16px;margin-bottom:14px}#fb h2{font-size:18px;margin:0 0 6px}#fb ul{margin:6px 0 0;padding-left:20px;max-width:80ch}#fb li+li{margin-top:4px}.ft{display:inline-block;font-size:13px;font-weight:700;line-height:1.5;padding:0 8px;margin-top:4px;border-radius:9px;background:var(--omr);color:var(--on)}
+.qa{position:relative}#sg{position:absolute;z-index:8;left:0;right:0;top:calc(100% + 4px);max-height:min(60vh,440px);overflow:auto;overscroll-behavior:contain;background:var(--bg);border:1.5px solid var(--ctl);border-radius:10px;box-shadow:0 6px 20px #0003;padding:4px 0 6px}
+#sg h3{font-size:13px;font-weight:600;color:var(--soft);margin:0;padding:8px 14px 2px}#sg [role=option]{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:5px 14px;font-size:16px;cursor:pointer}#sg [role=option]:hover,#sg [aria-selected=true]{background:var(--band)}#sg [aria-selected=true]{box-shadow:inset 3px 0 var(--omr)}#sg mark{background:none;color:var(--omr);font-weight:700}#sg small{font-size:13px;color:var(--soft);text-align:right;flex:none;max-width:55%}
 </style>
 </head>
 <body>
@@ -107,7 +109,7 @@ svg text{font-family:inherit;fill:var(--ink)}svg .sf{fill:var(--soft)}svg .bd{fi
 <p class="tl">3년의 노력이 이삭이 되는 곳</p>
 <p>대학 53곳의 3년 합격자 성적과 해마다 바뀐 모집요강, 103곳의 2028학년도 전형을 학과별로 나란히 봅니다.</p>
 <form id="f">
-<label for="q">학과나 대학<input id="q" type="search" autocomplete="off" placeholder="예: 간호, 컴퓨터, 인천대"></label>
+<div class="qa"><label for="q">대학, 학과, 지역 검색</label><input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 가천대, 간호, ㄱㅊㄷ" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sg"><div id="sg" role="listbox" aria-label="검색 후보" hidden></div></div>
 <fieldset><legend id="gl">학생 내신</legend><div class="g"><input id="g" inputmode="decimal" aria-labelledby="gl" placeholder="예: 1.8" autocomplete="off"><select id="s" aria-label="등급제"><option value="5">5등급제</option><option value="9">9등급제</option></select></div></fieldset>
 <label for="u">대학<select id="u"></select></label>
 <div class="ra"><span id="al">지역 (여러 곳 선택)</span><button type="button" id="a" aria-expanded="false" aria-controls="rg" aria-labelledby="al a">전국</button></div>
@@ -263,8 +265,30 @@ const KO='https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_12_19',KN='http
 const won=ui=>FE.won[ui]?`연 ${Math.round(FE.won[ui]/1e4).toLocaleString()}만 원 <span class="n">(2026년 전체 학과 평균, ${lk('https://www.data.go.kr/data/15107738/standard.do','한국장학재단 자료')}. 계열마다 다름)</span>`:'<span class="n">아직 넣지 못함</span>';
 const frT=`<b>신입생 등록금 전액 지원 대상 대학입니다.</b> 2027학년도 신입생부터 소득과 관계없이 지원하고, 2028년에는 1~2학년으로 넓힐 계획입니다. 국가장학금을 신청하고 추가 지원 약정을 해야 합니다. 첫 학기는 성적 기준이 없고, 다음 학기부터 직전 학기 12학점 이상, 80점 이상(기초·차상위 70점)이어야 합니다. 자퇴하거나 제적되면 추가 지원금을 돌려줘야 합니다.`;
 const fee=(ui,o)=>`<section><h4>${esc(D.univ[ui][0])} 등록금과 지원</h4><dl><dt>공시 등록금</dt><dd>${won(ui)}</dd>${FU.has(ui)?`<dt>전액 지원</dt><dd>${o&&!o.fr?'이 학과는 전액 지원 대상이 아닙니다. 의·치·한의·약·수의대는 빠집니다.':(o?.as.includes('경기')?'<b>수도권 캠퍼스도 대상인지는 안내에서 확인하지 못했습니다. 대학에 확인하세요.</b> ':'')+frT+(o?'':' 의·치·한의·약·수의대는 빠집니다.')} ${lk(KO,'한국장학재단 안내')}</dd>`:''}${FE.own[ui]?`<dt>대학 지원</dt><dd>${esc(FE.own[ui][0])} ${lk(FE.own[ui][2],esc(FE.own[ui][1]))}</dd>`:''}${FE.part.includes(ui)?`<dt>지역인재</dt><dd>비수도권 사립대 지역인재장학금은 신청자 중에서 대학이 뽑아 학기당 최대 400만 원을 지원합니다. 신입생 모두가 받는 것은 아닙니다. 학자금 지원 6구간 이하는 4년, 7~9구간은 2년입니다. 2027학년도 기준이며 이 대학의 참여 여부는 확인하지 않았습니다. ${lk(KN,'한국장학재단 공지')}</dd>`:''}${!FU.has(ui)&&!FE.own[ui]&&!FE.part.includes(ui)?'<dt>지원</dt><dd><span class="n">이 대학의 자체 전액 지원 제도는 아직 확인하지 않았습니다. 없다는 뜻이 아닙니다.</span></dd>':''}</dl></section>`;
+/* 자동완성: 낱자로 풀어 앞에서부터 맞춤. 조합 중인 '갗'도 '가천'에 맞고, 첫소리만('ㄱㅊㄷ') 쳐도 됨 */
+const CH='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JU='ㅏ,ㅐ,ㅑ,ㅒ,ㅓ,ㅔ,ㅕ,ㅖ,ㅗ,ㅗㅏ,ㅗㅐ,ㅗㅣ,ㅛ,ㅜ,ㅜㅓ,ㅜㅔ,ㅜㅣ,ㅠ,ㅡ,ㅡㅣ,ㅣ'.split(','),JO=',ㄱ,ㄲ,ㄱㅅ,ㄴ,ㄴㅈ,ㄴㅎ,ㄷ,ㄹ,ㄹㄱ,ㄹㅁ,ㄹㅂ,ㄹㅅ,ㄹㅌ,ㄹㅍ,ㄹㅎ,ㅁ,ㅂ,ㅂㅅ,ㅅ,ㅆ,ㅇ,ㅈ,ㅊ,ㅋ,ㅌ,ㅍ,ㅎ'.split(','),SP={'ㄳ':'ㄱㅅ','ㄵ':'ㄴㅈ','ㄶ':'ㄴㅎ','ㄺ':'ㄹㄱ','ㄻ':'ㄹㅁ','ㄼ':'ㄹㅂ','ㄽ':'ㄹㅅ','ㄾ':'ㄹㅌ','ㄿ':'ㄹㅍ','ㅀ':'ㄹㅎ','ㅄ':'ㅂㅅ'};
+const ja=c=>{const n=c.charCodeAt(0)-44032;return n<0||n>11171?SP[c]||c:CH[n/588|0]+JU[(n%588)/28|0]+JO[n%28]},cho=c=>{const n=c.charCodeAt(0)-44032;return n<0||n>11171?c:CH[n/588|0]};
+const nq=t=>t.toLowerCase().replace(/대학교/g,'대').replace(/[\s·()]/g,'');
+const ky=t=>{t=nq(t);let j='';const at=[];for(const c of t){at.push(j.length);j+=ja(c)}return{j,at,c:[...t].map(cho).join('')}};
+const mt=(k,q)=>{if(q.i){const n=k.c.indexOf(q.i);return n<0?99:n}for(let i=0;i<k.at.length;i++)if(k.j.startsWith(q.j,k.at[i]))return i;return 99};
+const AK={가천대:'가대',가톨릭대:'가대',건국대:'건대',경북대:'경대',경희대:'경대',고려대:'고대',국립한국교통대:'교통대',국립경국대:'안동대',광운대:'광대',단국대:'단대',동국대:'동대',서울과학기술대:'서울과기대 과기대 서과대',서울시립대:'시립대 시대',성균관대:'성대',세종대:'세대',숙명여대:'숙대',숭실대:'숭대',아주대:'아대',연세대:'연대',이화여대:'이대',인천대:'인대',인하대:'인대',중앙대:'중대',한국외대:'외대',한국공학대:'한국산업기술대 산기대 한공대',한국기술교육대:'한기대 코리아텍 koreatech 한국기술대',한국항공대:'항공대',한양대:'한대','한양대(ERICA)':'에리카',홍익대:'홍대',차의과학대:'차의대 차의과대',포항공대:'포스텍 postech 포공',KAIST:'카이스트 한국과학기술원',GIST:'지스트 광주과학기술원',DGIST:'디지스트 대구경북과학기술원',UNIST:'유니스트 울산과학기술원',KENTECH:'켄텍 한국에너지공과대 한국에너지공대','건국대(글로컬)':'글로컬 건국대충주',경상국립대:'경상대',국립금오공대:'금오공과대','동국대(WISE)':'와이즈 동국대경주','연세대(미래)':'연세대원주','고려대(세종)':'고대세종','홍익대(세종)':'홍대세종',서울여대:'설여대',성신여대:'성신대',덕성여대:'덕대',한경국립대:'한경대'};
+const U1=D.univ.map((u,i)=>({t:'u',i,n:u[0],k:ky(u[0]),al:[...(AK[u[0]]||'').split(' ').filter(Boolean),...(/^국립/.test(u[0])?[u[0].slice(2)]:[]),...(/교대$/.test(u[0])?[u[0].replace('교대','교육대')]:[]),...(/여대$/.test(u[0])?[u[0].replace('여대','여자대')]:[])].map(ky)}));
+{const A=D.univ.map(u=>(AK[u[0]]||'').replace(/ /g,' ').toLowerCase());for(const o of L)if(A[o.ui])o.s+=' '+A[o.ui]}
+const N1=[...L.reduce((m,o)=>m.set(o.n,(m.get(o.n)||0)+1),new Map)].map(([n,c])=>({t:'n',n,c,k:ky(n)}));
+const P1=[...SD.map(n=>({t:'a',n,k:ky(n),d:'시·도'})),...[...new Map(L.flatMap(o=>[o.lc[1],...(o.lc[3]||[])].flatMap(z=>z.split(', ')).map(z=>{const[a,b]=z.split(' ');return CT[a]&&a!=='세종시'?[a,CT[a]]:b?[b,a]:null}).filter(Boolean))).entries()].map(([n,d])=>({t:'c',n,k:ky(n),d}))];
+function sug(v){const t=nq(v);if(!t)return[];const q={j:[...t].map(ja).join(''),i:/^[ㄱ-ㅎ]+$/.test(t)?[...t].map(c=>SP[c]||c).join(''):''};
+ const u=U1.map(x=>{const a=mt(x.k,q)+(nq(x.n).startsWith(t)?0:.3),b=Math.min(99,...x.al.map(k=>mt(k,q)));return[x,Math.min(a,b?b+.6:.5)]}).filter(z=>z[1]<99).sort((a,b)=>a[1]-b[1]||D.univ[b[0].i][5]-D.univ[a[0].i][5]||a[0].n.localeCompare(b[0].n,'ko')).slice(0,q.i.length===1||t.length===1?30:12).map(z=>z[0]);
+ const n=N1.map(x=>[x,mt(x.k,q),nq(x.n).startsWith(t)?0:1]).filter(z=>z[1]<99).sort((a,b)=>(a[1]>0)-(b[1]>0)||a[2]-b[2]||b[0].c-a[0].c).slice(0,8).map(z=>z[0]),p=P1.filter(x=>mt(x.k,q)===0).slice(0,5);return[...u,...n,...p]}
+let SL=[],sx=-1,comp=false;
+const hl=(n,v)=>{const t=v.trim(),i=t?n.indexOf(t):-1;return i<0?esc(n):esc(n.slice(0,i))+'<mark>'+esc(t)+'</mark>'+esc(n.slice(i+t.length))};
+function openS(v){SL=sug(v);sx=-1;const b=$('sg');b.hidden=!SL.length;$('q').setAttribute('aria-expanded',!!SL.length);$('q').removeAttribute('aria-activedescendant');let g='';
+ b.innerHTML=SL.map((x,i)=>{const h=x.t==='u'?'대학':x.t==='n'?'학과':'지역',m=x.t==='u'?(D.univ[x.i][5]?UA[x.i].join(', '):'2028 전형만'):x.t==='n'?`${x.c}개`:esc(x.d),z=h===g?'':`<h3 role="presentation">${h}</h3>`;g=h;return`${z}<div role="option" id="sg${i}" data-i="${i}" aria-selected="false"><span>${hl(x.n,v)}</span><small>${m}</small></div>`}).join('');b.scrollTop=0}
+const shut=()=>{$('sg').hidden=true;sx=-1;$('q').setAttribute('aria-expanded',false);$('q').removeAttribute('aria-activedescendant')};
+function pickS(x){comp=false;shut();S={...S,q:'',G:-1,n:30,e:''};if(x.t==='u'){S.u=String(x.i)}else if(x.t==='n'){S.q=x.n}else if(x.t==='a'){S.a=SD.filter(k=>k===x.n||S.a.includes(k))}else S.q=x.n;sync();draw();$('q').blur()}
+/* 조합 중에는 목록이 깜빡 비지 않게 마지막 글자를 덜 친 것으로 봄 */
+const half=q=>{q=q.filter(w=>!/^[ㄱ-ㅎ]+$/.test(w));const w=q.at(-1);if(!comp||!w||L.some(o=>o.s.includes(w)))return q;const n=w.charCodeAt(w.length-1)-44032,c=n>=0&&n<11172&&n%28?w.slice(0,-1)+String.fromCharCode(44032+n-n%28):w.slice(0,-1),r=L.some(o=>o.s.includes(c))?c:w.slice(0,-1);return r?[...q.slice(0,-1),r]:q.slice(0,-1)};
 let oth=null,nr=[];
-function found(){const q=S.q.trim().toLowerCase().split(/\s+/).filter(Boolean),g=grade();
+function found(){const q=half(S.q.trim().toLowerCase().replace(/대학교/g,'대').split(/\s+/).filter(Boolean)),g=grade();
  const hit=o=>(!S.u||o.ui===+S.u)&&gH(o)&&q.every(w=>o.s.includes(w)),ot={'교과':'종합','종합':'교과'}[S.t];oth=ot?[ot,L.filter(o=>o.ty===ot&&hit(o)&&(!S.f||o.fr)&&inA(o.as)).length]:null;
  nr=L.filter(o=>isT(o.ty)&&hit(o)&&(!S.f||o.fr));let r=nr.filter(o=>inA(o.as));
  const base=r;if(S.e)r=r.filter(o=>o.ez&&o.k!=null);if(g!=null&&S.v!=='')r=r.filter(o=>verdict(o,g)===+S.v);
@@ -381,6 +405,15 @@ $('nt').innerHTML=D.univ.filter(u=>u[5]&&u[2]&&u[0]!=='홍익대(세종)').map(u
 $('no').textContent='2028 전형만 있고 합격자 성적은 없는 대학: '+D.univ.filter(u=>!u[5]).map(u=>u[0]).join(', ');
 for(const i of F)$(i).addEventListener(i==='q'||i==='g'?'input':'change',()=>{S[i]=$(i).value;S.n=30;if((i==='q'&&S.q)||(i==='u'&&S.u))S.G=-1;if(i==='g'||i==='s')S.v='';draw()});
 $('f').addEventListener('submit',e=>e.preventDefault());
+$('q').addEventListener('beforeinput',e=>{comp=e.isComposing});
+$('q').addEventListener('compositionend',()=>{if(comp){comp=false;draw()}});
+$('q').addEventListener('input',e=>openS(e.target.value));
+$('q').addEventListener('focus',e=>{if(e.target.value)openS(e.target.value)});
+$('q').addEventListener('blur',()=>shut());
+$('q').addEventListener('keydown',e=>{const k=e.key,n=SL.length;if(k==='Escape'){if(!$('sg').hidden){e.preventDefault();shut()}return}if(k==='Enter'&&!e.isComposing){if(!$('sg').hidden&&sx>=0){e.preventDefault();pickS(SL[sx])}else shut();return}
+ if((k!=='ArrowDown'&&k!=='ArrowUp')||$('sg').hidden||!n)return;e.preventDefault();const o=$('sg'+sx);if(o)o.setAttribute('aria-selected',false);sx=k==='ArrowDown'?(sx+1)%n:(sx<=0?n:sx)-1;const c=$('sg'+sx);c.setAttribute('aria-selected',true);c.scrollIntoView({block:'nearest'});$('q').setAttribute('aria-activedescendant',c.id)});
+$('sg').addEventListener('mousedown',e=>e.preventDefault());
+$('sg').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pickS(SL[+b.dataset.i])});
 $('tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if((t==='정시')!==js()){S.g='';S.v=''}S.t=t==='교과'||t==='종합'?(S.t===''?(t==='교과'?'종합':'교과'):S.t!==t&&(S.t==='교과'||S.t==='종합')?'':t):t;if(t==='논술')S.v='';S.n=30;sync();draw();[...$('tb').children].find(x=>x.dataset.t===t).focus()});
 $('vw').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.w=b.dataset.w;S.n=30;draw()}});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.g,x=b.closest('.gc')?.scrollLeft;S.G=S.G===k?-1:k;S.q='';S.n=30;sync();draw();const z=$('chips').querySelector(`[data-g="${k}"]`),c=z?.closest('.gc');if(c&&x)c.scrollLeft=x;z?.focus({preventScroll:true})});
