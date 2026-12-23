@@ -1,0 +1,29 @@
+{
+ "name": "2028 대입 자료 찾기",
+ "short_name": "대입자료찾기",
+ "description": "2028학년도 시행계획과 공식 발표 검색",
+ "lang": "ko",
+ "start_url": "./index.html",
+ "scope": "./index.html",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#c92a5b",
+ "icons": [
+  {
+   "src": "icons/find-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/find-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/find-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
