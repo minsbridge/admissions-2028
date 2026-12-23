@@ -5,6 +5,14 @@
 - 주소: https://admissions-2028.vercel.app/ (Vercel 배포. 이 저장소의 `main`이 바뀌면 자동으로 다시 배포됩니다.)
 - 자료: [구글 시트](https://docs.google.com/spreadsheets/d/16TjvrDn_qQrgQm2mJYQ8u_8hqxtmdtErENBRvRBtxTk/edit)의 '자료' 탭. 줄을 추가하거나 고치면 페이지를 새로 열 때 반영됩니다. 방법은 '사용법' 탭에 있습니다.
 
+## 한눈에 보는 합격선 (`cuts/`)
+
+대학 53곳의 3년 합격자 성적, 해마다 바뀐 모집요강, 2028학년도 전형을 학과별로 비교하는 페이지입니다.
+
+- 주소: https://admissions-2028.vercel.app/cuts/
+- 자료: `cuts/data.json`(합격자 성적), `cuts/chg.json`(바뀐 요강), `cuts/plan.json`(2028 전형). 구글 시트와는 연결되어 있지 않습니다.
+- 성적은 각 대학이 발표한 입시결과에서 옮겼습니다. 5등급 값은 추정이며 계산 방법과 한계는 페이지 아래에 있습니다. 비영리로만 쓸 수 있습니다.
+
 ## 시트를 다른 계정으로 옮길 때
 
 1. 시트에서 파일 > 사본 만들기를 하고, 사본을 '링크가 있는 모든 사용자 보기'로 공유합니다.
