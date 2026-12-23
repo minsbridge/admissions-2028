@@ -2,7 +2,7 @@
 
 대학별 2028학년도 시행계획과 공식 발표를 검색하고 원문 출처를 확인하는 페이지입니다. 로그인 없이 쓸 수 있습니다.
 
-- 주소: https://minsbridge.github.io/admissions-2028/
+- 배포: Vercel. 이 저장소의 `main`이 바뀌면 자동으로 다시 배포됩니다.
 - 자료: [구글 시트](https://docs.google.com/spreadsheets/d/16TjvrDn_qQrgQm2mJYQ8u_8hqxtmdtErENBRvRBtxTk/edit)의 '자료' 탭. 줄을 추가하거나 고치면 페이지를 새로 열 때 반영됩니다. 방법은 '사용법' 탭에 있습니다.
 
 ## 시트를 다른 계정으로 옮길 때
