@@ -1,7 +1,7 @@
 {
  "name": "스피카 Spica",
  "short_name": "스피카",
- "description": "대학별 합격자 성적과 2028 전형 비교",
+ "description": "대학별 합격자 성적과 전형 비교",
  "lang": "ko",
  "start_url": "./",
  "scope": "./",
