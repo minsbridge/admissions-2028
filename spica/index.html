@@ -101,6 +101,14 @@ svg text{font-family:inherit;fill:var(--ink)}svg .sf{fill:var(--soft)}svg .bd{fi
 #fb{padding:14px 16px;margin-bottom:14px}#fb h2{font-size:18px;margin:0 0 6px}#fb ul{margin:6px 0 0;padding-left:20px;max-width:80ch}#fb li+li{margin-top:4px}.ft{display:inline-block;font-size:13px;font-weight:700;line-height:1.5;padding:0 8px;margin-top:4px;border-radius:9px;background:var(--omr);color:var(--on)}
 .qa{position:relative}#sg{position:absolute;z-index:8;left:0;right:0;top:calc(100% + 4px);max-height:min(60vh,440px);overflow:auto;overscroll-behavior:contain;background:var(--bg);border:1.5px solid var(--ctl);border-radius:10px;box-shadow:0 6px 20px #0003;padding:4px 0 6px}
 #sg h3{font-size:13px;font-weight:600;color:var(--soft);margin:0;padding:8px 14px 2px}#sg [role=option]{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:5px 14px;font-size:16px;cursor:pointer}#sg [role=option]:hover,#sg [aria-selected=true]{background:var(--band)}#sg [aria-selected=true]{box-shadow:inset 3px 0 var(--omr)}#sg mark{background:none;color:var(--omr);font-weight:700}#sg small{font-size:13px;color:var(--soft);text-align:right;flex:none;max-width:55%}
+#md{margin-bottom:18px}#md button{min-height:48px;padding-inline:20px;font-size:17px}
+.m28 main>*:not(#md):not(#p28):not(#fb),.m28 #chips,.m28 form>fieldset{display:none!important}.m28 form{grid-template-columns:2fr 1fr 1fr}
+#pc{display:flex;flex-wrap:wrap;gap:2px 20px;margin:-6px 0 12px}#pc label{display:inline-flex;font-weight:400;align-items:center;gap:8px;min-height:44px;font-size:16px;cursor:pointer}#pc input{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--omr);flex:none}#pc small{font-size:13px;color:var(--soft)}
+#pn{margin:0 0 4px}#pw{max-width:90ch;margin-bottom:6px}
+.pu{border-top:2px solid var(--omr);padding:16px 0 20px;content-visibility:auto;contain-intrinsic-size:auto 420px}.pu h3{font-size:20px;margin:0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.pu h3 .n{font-weight:400}.pu h3 .ft{margin:0}
+.pr8{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,1.6fr) minmax(0,1.8fr);gap:2px 18px;border-top:1px solid var(--line);padding:11px 0 9px;margin-top:0}.pu h3+.pr8{margin-top:10px}.pr8 h4{font-size:16px;margin:0}.pr8 p{font-size:15px;line-height:1.5}.pr8 b{display:block;font-size:13px;font-weight:400;color:var(--soft)}.pr8 .d{grid-column:1/-1}
+.pu>.d+.d{margin-top:2px}
+@media(max-width:900px){.m28 form{grid-template-columns:1fr 1fr}.pr8{grid-template-columns:minmax(0,1fr)}.pr8 p{display:flex;gap:10px}.pr8 b{flex:none;width:58px;padding-top:1px}}
 </style>
 </head>
 <body>
@@ -119,10 +127,17 @@ svg text{font-family:inherit;fill:var(--ink)}svg .sf{fill:var(--soft)}svg .bd{fi
 <div class="chips" id="chips"></div>
 </div></header>
 <main class="w">
+<div class="seg" id="md" role="group" aria-label="무엇을 볼까요"><button type="button" data-m="">합격자 성적</button><button type="button" data-m="p">2028 전형</button></div>
 <div class="tabs" id="tb" role="group" aria-label="전형 유형"></div>
 <section id="cmp" hidden><h2>비교함</h2><div class="scroll"><table id="ct"></table></div><div class="row"><button type="button" id="cp">상담 메모로 복사</button><button type="button" id="cx">비우기</button></div></section>
 <section id="fb" class="pbox" hidden></section>
 <details id="pl" class="d pbox" hidden><summary></summary><div></div></details>
+<section id="p28" hidden>
+<div class="tabs" id="pt" role="group" aria-label="2028 전형 유형"></div>
+<div id="pc" role="group" aria-label="2028 전형 조건"></div>
+<h2 id="pn" role="status"></h2>
+<p class="n" id="pw"></p>
+<div id="pq"></div></section>
 <div class="bar"><h2 id="cnt" role="status" style="margin:0"></h2><div class="seg" id="vw" role="group" aria-label="보기"><button type="button" data-w="l">목록</button><button type="button" data-w="t">3년 추이</button><button type="button" data-w="m">한눈표</button></div><label for="o">정렬<select id="o"><option value="cut">합격선 높은 순</option><option value="near">내신과 가까운 순</option><option value="rate">경쟁률 낮은 순</option></select></label></div>
 <p class="n" id="ap" style="margin-bottom:8px"></p>
 <p class="n" id="au" style="margin-bottom:8px" hidden></p>
@@ -236,7 +251,7 @@ const cats=n=>{const one=t=>{const m=t.match(/^[^()]*(?:학부|계열|학과|과
  const p=/(?:학과|학부|\))·/.test(n)?n.split(/(?<=학과|학부|\))·/):[n],a=[...new Set(p.flatMap(one))];return a.length?a:[G.length-1]};
 const gH=o=>S.G<0||(S.G<100?o.gc.includes(S.G):o.gc.some(i=>i>=GJ[S.G-100][0]&&i<GJ[S.G-100][1])),gN=()=>S.G<0?'전체 분야':S.G<100?G[S.G][0]+' 분야':GR[S.G-100][0]+' 계열';
 const T=[['교과','교과'],['종합','종합'],['논술','논술'],['기회','기회균형·농어촌'],['정시','정시']];
-let S={q:'',e:'',g:'',s:'5',u:'',a:[],t:'교과',o:'cut',G:-1,v:'',w:'l',pick:[],n:30,f:false};
+let S={q:'',e:'',g:'',s:'5',u:'',a:[],t:'교과',o:'cut',G:-1,v:'',w:'l',pick:[],n:30,f:false,m:'',y:'',c:[]};
 const isT=t=>S.t===t||S.t===''&&(t==='교과'||t==='종합'),js=()=>S.t==='정시',five=()=>S.s==='5'&&!js();
 const grade=()=>{const x=parseFloat(String(S.g).replace(',','.'));return js()?(x>10&&x<=100?x:null):x>=1&&x<=+S.s?x:null};
 function verdict(o,g){if(g==null||o.k==null||o.ez||o.ty==='논술'||js()!==o.js)return null;
@@ -278,15 +293,31 @@ const N1=[...L.reduce((m,o)=>m.set(o.n,(m.get(o.n)||0)+1),new Map)].map(([n,c])=
 const P1=[...SD.map(n=>({t:'a',n,k:ky(n),d:'시·도'})),...[...new Map(L.flatMap(o=>[o.lc[1],...(o.lc[3]||[])].flatMap(z=>z.split(', ')).map(z=>{const[a,b]=z.split(' ');return CT[a]&&a!=='세종시'?[a,CT[a]]:b?[b,a]:null}).filter(Boolean))).entries()].map(([n,d])=>({t:'c',n,k:ky(n),d}))];
 function sug(v){const t=nq(v);if(!t)return[];const q={j:[...t].map(ja).join(''),i:/^[ㄱ-ㅎ]+$/.test(t)?[...t].map(c=>SP[c]||c).join(''):''};
  const u=U1.map(x=>{const a=mt(x.k,q)+(nq(x.n).startsWith(t)?0:.3),b=Math.min(99,...x.al.map(k=>mt(k,q)));return[x,Math.min(a,b?b+.6:.5)]}).filter(z=>z[1]<99).sort((a,b)=>a[1]-b[1]||D.univ[b[0].i][5]-D.univ[a[0].i][5]||a[0].n.localeCompare(b[0].n,'ko')).slice(0,q.i.length===1||t.length===1?30:12).map(z=>z[0]);
- const n=N1.map(x=>[x,mt(x.k,q),nq(x.n).startsWith(t)?0:1]).filter(z=>z[1]<99).sort((a,b)=>(a[1]>0)-(b[1]>0)||a[2]-b[2]||b[0].c-a[0].c).slice(0,8).map(z=>z[0]),p=P1.filter(x=>mt(x.k,q)===0).slice(0,5);return[...u,...n,...p]}
+ const n=(S.m==='p'?[]:N1).map(x=>[x,mt(x.k,q),nq(x.n).startsWith(t)?0:1]).filter(z=>z[1]<99).sort((a,b)=>(a[1]>0)-(b[1]>0)||a[2]-b[2]||b[0].c-a[0].c).slice(0,8).map(z=>z[0]),p=P1.filter(x=>mt(x.k,q)===0).slice(0,5);return[...u,...n,...p]}
 let SL=[],sx=-1,comp=false;
 const hl=(n,v)=>{const t=v.trim(),i=t?n.indexOf(t):-1;return i<0?esc(n):esc(n.slice(0,i))+'<mark>'+esc(t)+'</mark>'+esc(n.slice(i+t.length))};
 function openS(v){SL=sug(v);sx=-1;const b=$('sg');b.hidden=!SL.length;$('q').setAttribute('aria-expanded',!!SL.length);$('q').removeAttribute('aria-activedescendant');let g='';
  b.innerHTML=SL.map((x,i)=>{const h=x.t==='u'?'대학':x.t==='n'?'학과':'지역',m=x.t==='u'?(D.univ[x.i][5]?UA[x.i].join(', '):'2028 전형만'):x.t==='n'?`${x.c}개`:esc(x.d),z=h===g?'':`<h3 role="presentation">${h}</h3>`;g=h;return`${z}<div role="option" id="sg${i}" data-i="${i}" aria-selected="false"><span>${hl(x.n,v)}</span><small>${m}</small></div>`}).join('');b.scrollTop=0}
 const shut=()=>{$('sg').hidden=true;sx=-1;$('q').setAttribute('aria-expanded',false);$('q').removeAttribute('aria-activedescendant')};
-function pickS(x){comp=false;shut();S={...S,q:'',G:-1,n:30,e:''};if(x.t==='u'){S.u=String(x.i)}else if(x.t==='n'){S.q=x.n}else if(x.t==='a'){S.a=SD.filter(k=>k===x.n||S.a.includes(k))}else S.q=x.n;sync();draw();$('q').blur()}
+function pickS(x){comp=false;shut();S={...S,q:'',G:-1,n:30,e:''};if(x.t==='u'){S.u=String(x.i);if(!D.univ[x.i][5]&&S.m!=='p'){S.m='p';S.y='';S.c=[]}}else if(x.t==='n'){S.q=x.n}else if(x.t==='a'){S.a=SD.filter(k=>k===x.n||S.a.includes(k))}else S.q=x.n;sync();draw();$('q').blur()}
 /* 조합 중에는 목록이 깜빡 비지 않게 마지막 글자를 덜 친 것으로 봄 */
 const half=q=>{q=q.filter(w=>!/^[ㄱ-ㅎ]+$/.test(w));const w=q.at(-1);if(!comp||!w||L.some(o=>o.s.includes(w)))return q;const n=w.charCodeAt(w.length-1)-44032,c=n>=0&&n<11172&&n%28?w.slice(0,-1)+String.fromCharCode(44032+n-n%28):w.slice(0,-1),r=L.some(o=>o.s.includes(c))?c:w.slice(0,-1);return r?[...q.slice(0,-1),r]:q.slice(0,-1)};
+/* 2028 전형 보기 */
+const PT=[['','전체'],['교과','교과'],['종합','종합'],['논술','논술'],['기회','기회균형·농어촌'],['정시','정시']],
+ PC=[['m','수능최저 없음',p=>p[4]==='없음'],['g','졸업생도 가능',p=>!p[6]],['i','면접 없음',p=>!/면접/.test(p[3])],['r','학교장 추천 없이 지원',p=>!/추천/.test(p[1]+p[5])],['l','지역 제한 없음',p=>!p[10]]];
+const p1=p=>p[1].replace(/^(학생부교과|학생부종합|정시 수능|논술) (?=\S)/,'');let PX=null;
+function p28(){const on=S.m==='p';document.documentElement.classList.toggle('m28',on);$('p28').hidden=!on;for(const b of $('md').children)b.setAttribute('aria-pressed',b.dataset.m===S.m);if(!on)return;
+ if(!X){$('pn').textContent='2028 전형 자료를 불러오는 중입니다';return}
+ PX||=D.univ.flatMap((u,i)=>(X.plan[i]||[]).map((p,k)=>({i,k,p,s:(u[0]+' '+(AK[u[0]]||'')+' '+u[6].flatMap(c=>c.slice(0,2)).join(' ')+' '+p[1]).toLowerCase()})));
+ const q=half(S.q.trim().toLowerCase().replace(/대학교/g,'대').split(/\s+/).filter(Boolean)),a=PX.filter(x=>(S.u===''||x.i===+S.u)&&inA(UA[x.i])&&(!S.f||FU.has(x.i))&&q.every(w=>x.s.includes(w))),c=a.filter(x=>PC.every(([k,,f])=>!S.c.includes(k)||f(x.p))),r=c.filter(x=>!S.y||x.p[0]===S.y),t=a.filter(x=>!S.y||x.p[0]===S.y);
+ $('pt').innerHTML=PT.map(([k,n])=>`<button type="button" data-y="${k}" aria-pressed="${S.y===k}">${n} ${(k?c.filter(x=>x.p[0]===k):c).length}</button>`).join('');
+ if(!$('pc').children.length)$('pc').innerHTML=PC.map(([k,n])=>`<label><input type="checkbox" value="${k}"><span>${n} <small></small></span></label>`).join('');
+ for(const e of $('pc').querySelectorAll('input')){e.checked=S.c.includes(e.value);const f=PC.filter(z=>z[0]===e.value||S.c.includes(z[0]));e.parentNode.querySelector('small').textContent=t.filter(x=>f.every(z=>z[2](x.p))).length}
+ const G=new Map;for(const x of r)(G.get(x.i)||G.set(x.i,[]).get(x.i)).push(x);
+ $('pn').textContent=r.length?`대학 ${G.size}곳, 전형 ${r.length}개`:'맞는 전형이 없습니다. 조건이나 지역을 줄여 보세요.';
+ $('pw').innerHTML=`2028 모집요강이 나오기 전이라 대학 시행계획 기준입니다. 모집인원, 전형 방법, 수능최저는 원문 숫자와 맞춰 봤습니다(경희대는 지역균형만). 지원자격과 성적 계산은 줄여 쓴 글이며 원문과 대조하지 않았으니 원서를 쓰기 전에 원문을 확인하세요. 정시 영역별 반영 비율은 아직 없습니다. 자료: 봉일천고 전중수 선생님의 ${lk('https://2023swhs3rd-a11y.github.io/2028plan/','2028 시행계획 요약')}(${lk('https://creativecommons.org/licenses/by-nc/4.0/deed.ko','CC BY-NC 4.0')})을 고쳐 옮김.`;
+ const op=S.u!=='';
+ $('pq').innerHTML=[...G].sort(([a],[b])=>/^[A-Z]/.test(D.univ[a][0])-/^[A-Z]/.test(D.univ[b][0])||a-b).map(([i,v])=>{const n=X.plan[i].length;return`<article class="pu"><h3><span class="un">${esc(D.univ[i][0])}</span><span class="n">${esc(UA[i].join(', '))} · 전형 ${v.length<n?`${n}개 중 `:''}${v.length}개</span>${FU.has(i)?'<span class="ft">등록금 전액 지원</span>':''}</h3>${v.map(({p,k})=>`<div class="pr8"><div><h4>${p[0]==='기회'?'':`<span class="ty${p[0]==='종합'?' jh':''}">${p[0]}</span>`}${esc(p1(p))}</h4>${p[6]?`<span class="tag">${p[6]==='재학생'?'졸업예정자만':'졸업연도 제한'}</span>`:''}${p[10]?'<span class="tag">지역 요건</span>':''}</div><p><b>모집</b><span>${esc(p[2].replace('시행계획에 숫자로 적혀 있지 않음','인원 미기재'))}</span></p><p><b>방법</b><span>${esc(p[3])}</span></p><p><b>수능최저</b><span>${esc(p[4])}</span></p><details class="d" data-x="${i},${k}"><summary>지원자격, 성적 계산, 바뀐 점, 원문</summary></details></div>`).join('')}${X.chg[i]?`<details class="d"${op?' open':''}><summary>지난해와 달라지는 것</summary><div><section><p class="pl">${esc(X.chg[i])}</p></section></div></details>`:''}<details class="d" data-fe="${i}"><summary>등록금과 지원, 캠퍼스 위치</summary></details>${D.univ[i][5]?`<button type="button" data-cu="${i}">${esc(D.univ[i][0])} 합격자 성적 보기</button>`:'<p class="n">이 대학의 2026 합격자 성적은 아직 없습니다.</p>'}</article>`}).join('')}
 let oth=null,nr=[];
 function found(){const q=half(S.q.trim().toLowerCase().replace(/대학교/g,'대').split(/\s+/).filter(Boolean)),g=grade();
  const hit=o=>(!S.u||o.ui===+S.u)&&gH(o)&&q.every(w=>o.s.includes(w)),ot={'교과':'종합','종합':'교과'}[S.t];oth=ot?[ot,L.filter(o=>o.ty===ot&&hit(o)&&(!S.f||o.fr)&&inA(o.as)).length]:null;
@@ -303,7 +334,7 @@ const Pl=o=>X?o.pm.slice(1).map(i=>X.plan[o.ui]?.[i]).filter(Boolean):[];
 /* 2028 전형: 유형,이름,모집,방법,최저,자격,제한,바뀐 점,성적 산출,등급 점수,지역,쪽,주소 */
 const lim=o=>o.pm[0]?[]:[...new Set(Pl(o).map(p=>p[6]==='재학생'?'졸업예정자만':p[6]?'졸업연도 제한':'졸업생 가능').concat(Pl(o).some(p=>p[10])?['지역 요건']:[]))];
 const lows=o=>!X?'':o.pm[0]?(o.pm.length>1?'2028에 같은 이름의 전형이 없습니다. 아래에서 비슷한 전형을 보세요.':'2028 요약에 이 전형이 없습니다. 요강을 확인하세요.'):[...new Set(Pl(o).map(p=>p[4]))].join(' / ');
-const psec=p=>`<section><h4>2028 ${esc(p[1])}</h4><dl><dt>모집</dt><dd>${esc(p[2])} (전형 전체)</dd><dt>방법</dt><dd>${esc(p[3])}</dd><dt>수능최저</dt><dd>${esc(p[4])}</dd><dt>지원자격</dt><dd>${esc(p[5])}</dd>${p[10]?`<dt>지역 요건</dt><dd>${esc(p[10])}</dd>`:''}${p[8]?`<dt>성적 계산</dt><dd>${esc(p[8])}</dd>`:''}${p[9]?`<dt>등급 점수</dt><dd>${esc(p[9])}</dd>`:''}${p[7]?`<dt>바뀐 점</dt><dd>${esc(p[7])}</dd>`:''}<dt>출처</dt><dd>${p[12]?`<a href="${esc(p[12])}" target="_blank" rel="noopener">시행계획 원문</a> `:''}${esc(p[11])}</dd></dl></section>`;
+const psec=p=>`<section><h4>2028 ${esc(p[1])}</h4><dl><dt>모집</dt><dd>${esc(p[2])} (전형 전체)</dd><dt>방법</dt><dd>${esc(p[3])}</dd><dt>수능최저</dt><dd>${esc(p[4])}</dd><dt>지원자격</dt><dd>${esc(p[5])}</dd>${p[10]?`<dt>지역 요건</dt><dd>${esc(p[10])}</dd>`:''}${p[8]?`<dt>성적 계산</dt><dd>${esc(p[8])}</dd>`:''}${p[9]?`<dt>등급 점수</dt><dd>${esc(p[9])}</dd>`:''}${p[7]?`<dt>바뀐 점</dt><dd>${esc(p[7])}</dd>`:''}<dt>출처</dt><dd>${p[12]?`<a href="${esc(p[12])}" target="_blank" rel="noopener">시행계획 원문</a> `:''}${esc(p[11])}<br><span class="n">지원자격과 성적 계산은 원문 대조 전</span></dd></dl></section>`;
 const chg=ui=>X?.chg[ui]?`<section><h4>${esc(D.univ[ui][0])}에서 2028에 바뀌는 것</h4><p class="pl">${esc(X.chg[ui])}</p></section>`:'';
 /* 요강 변화: 연도마다 바뀜(y) / 변경 없음 명시(s) / 변경표에 언급 없음(n) / 미확인(u) */
 const OD=['수능최저','전형 방법','모집 인원','성적 계산','반영 비율','평가 비율','지원 자격'],od=x=>{const i=OD.indexOf(x[1]);return(x[5]?20:0)+(i<0?9:i)};
@@ -367,7 +398,7 @@ function cmp(){const P=S.pick.map(i=>L[i]);$('cmp').hidden=!P.length;if(!P.lengt
  const R=[['위치',o=>lt(o.lc)+(o.lc[2]?'\n'+o.lc[2]:'')],['전형',o=>`${o.j} (${o.ty})`],['5등급 추정',o=>o.k==null||o.js||o.c==null?cut5(o):`${f2(o.c)} (범위 ${cut5(o)}${WK(o.c)?', 근거 약함':''})`],['2026 합격선',o=>o.k==null?'미공개':`${kt(o)} (${o.js?'백분위 ':'9등급제 '}${KL[o.kn]})`],['성적 기준',o=>o.k==null?'':o.ez?`${o.bt}. 다른 대학과 직접 비교 불가`:o.bt],['2025, 2024',o=>o.h?`${o.h[0]??'없음'}, ${o.h[2]??'없음'} (${KL[o.tn]})`:'없음'],...(g!=null?[[(js()?'백분위 ':'내신 ')+g,o=>{const v=verdict(o,g);return v==null?(o.ez?'직접 비교 불가 (유리한 과목만 계산)':'비교할 수 없음'):VN[v]+(o.ty==='종합'?' (종합은 참고용)':'')}]]:[]),['바뀐 요강',o=>chs(o).map(c=>c.y+' '+(c.s==='y'||c.s==='m'?[...new Set(c.it.map(z=>z[1]))].join(', '):c.s==='u'?'미확인':c.s==='s'?'변경 없음':'안내 없음')).join('\n')],['경쟁률·충원',o=>`${o.ra??'미공개'} · ${o.fi!=null?o.fi+'번까지':'미공개'}`],['2028 방법',j(p=>p[3])],['수능최저',j(p=>p[4])],['지원자격',j(p=>p[5])],['등록금',o=>(FE.won[o.ui]?`2026 평균 연 ${Math.round(FE.won[o.ui]/1e4).toLocaleString()}만 원`:'금액 미확인')+(o.fr?'\n신입생 전액 지원 대상 (2027학년도부터, 조건 있음)':'')]];
  cmp.R=R;$('ct').innerHTML=`<tr><th></th>${P.map(o=>`<th><span class="un">${esc(o.u)}</span><br>${esc(o.n)}</th>`).join('')}</tr>`+R.map(([h,f])=>`<tr><th>${h}</th>${P.map(o=>`<td>${esc(f(o))}</td>`).join('')}</tr>`).join('')}
 function plans(){const b=$('pl'),P=S.u!==''&&X?.plan[S.u];b.hidden=!P;if(!P)return;if(b.dataset.u!==S.u){b.dataset.u=S.u;b.open=!D.univ[S.u][5];b.children[0].textContent=`${D.univ[S.u][0]} 2028 전형 ${P.length}개 모두 보기`;b.children[1].innerHTML=`<p class="n lc">위치: ${esc(ul(D.univ[S.u]))}${D.univ[S.u][5]?'':' (대표 캠퍼스 기준. 학과별 캠퍼스는 모집요강 확인 필요)'}</p>`+fee(+S.u)+chg(S.u)+P.map(psec).join('')}}
-function draw(){const g=grade(),[r0,base]=found(),m=S.w==='m',tr=S.w==='t',r=tr?r0.filter(o=>vals(o).filter(z=>z!=null).length>1):r0;$('lg').hidden=m||!r.length;
+function draw(){p28();if(S.m==='p'){reg();return}const g=grade(),[r0,base]=found(),m=S.w==='m',tr=S.w==='t',r=tr?r0.filter(o=>vals(o).filter(z=>z!=null).length>1):r0;$('lg').hidden=m||!r.length;
  $('tb').innerHTML=T.map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="${isT(k)}">${isT(k)&&(k==='교과'||k==='종합')?'✓ ':''}${n}</button>`).join('');
  for(const b of $('vw').children)b.setAttribute('aria-pressed',b.dataset.w===S.w);
  const gb=(k,t,c='')=>`<button type="button"${c} data-g="${k}" aria-pressed="${S.G===k}">${t}</button>`;$('chips').innerHTML=gb(-1,'전체 분야')+GR.map((x,j)=>{const[a,b]=GJ[j],on=S.G===100+j||S.G>=a&&S.G<b,one=x[1].filter((_,i)=>GN[a+i]).length===1;return`<div class="gr${on?' on':''}${one?' one':b-a<3?' sm':''}" role="group" aria-label="${x[0]}">${one?`<span class="gt">${x[0].split('·')[0]}</span>${gb(a,x[1][0][0],' class="gl"')}`:gb(100+j,x[0],' class="gl"')}${one?'':`<div class="gc">${x[1].map((y,i)=>GN[a+i]?gb(a+i,y[0]):'').join('')}</div>`}</div>`}).join('');
@@ -376,34 +407,39 @@ function draw(){const g=grade(),[r0,base]=found(),m=S.w==='m',tr=S.w==='t',r=tr?
  $('vf').hidden=$('gx').hidden=g==null||S.t==='논술';if(g!=null){const n=five()?to9(g):null,nn=n==null?'':g<1.5?f1(n-.1)+'~'+f1(n):f1(n);$('gx').textContent=js()?'백분위는 숫자가 클수록 좋은 성적입니다.':`등급은 숫자가 작을수록 좋은 성적입니다.${five()?g<=1?' 5등급제 1.00 = 9등급제 약 1.3~1.4 또는 더 좋은 성적(추정).':n!=null?` 5등급제 ${f2(g)} = 9등급제 약 ${nn}(추정).`:'':''} 비교 대상은 2026학년도 합격자이며 합격 예측이 아닙니다.`}if(g!=null)$('vf').innerHTML=[['','전체'],['1',VN[1]],['0',VN[0]],['-1',VN[-1]]].map(([k,n])=>`<button type="button" data-v="${k}" aria-pressed="${S.v===k}">${n} ${k===''?base.length:base.filter(o=>verdict(o,g)===+k).length}</button>`).join('');
  $('ln').textContent=tr||js()?'':five()?'막대의 왼쪽 끝은 1등급, 오른쪽 끝은 5등급':'막대의 왼쪽 끝은 1등급, 오른쪽 끝은 9등급';$('axh').textContent=(js()?'백분위':five()?'5등급제':'9등급제')+' 위치'+(g!=null&&S.t!=='논술'?' (세로줄이 학생)':'');
  const none=S.u!==''&&!D.univ[S.u][5];
- $('cnt').textContent=r.length?`모집단위 ${r.length.toLocaleString()}개${tr&&r0.length>r.length?` (한 해 성적만 있는 ${(r0.length-r.length).toLocaleString()}개 제외)`:''}`:tr&&r0.length?`두 해 이상 이어지는 성적이 없습니다. 목록 보기에서 ${r0.length.toLocaleString()}개를 볼 수 있습니다.`:none?'이 대학은 2026 합격자 성적을 찾지 못했습니다. 위 2028 전형을 보세요.':S.a.length&&!S.a.some(k=>HS.has(k))?`${aS(3)}에는 아직 합격자 성적 자료가 있는 대학이 없습니다. 아래 대학의 2028 전형을 보세요.`:nr.length?`고른 지역(${aS(3)})에는 맞는 모집단위가 없습니다. 지역을 전국으로 바꾸면 ${nr.length.toLocaleString()}개가 있습니다.`:'맞는 모집단위가 없습니다. 검색어를 줄이거나 분야와 전형 선택을 풀어 보세요.';
+ $('cnt').textContent=r.length?`모집단위 ${r.length.toLocaleString()}개${tr&&r0.length>r.length?` (한 해 성적만 있는 ${(r0.length-r.length).toLocaleString()}개 제외)`:''}`:tr&&r0.length?`두 해 이상 이어지는 성적이 없습니다. 목록 보기에서 ${r0.length.toLocaleString()}개를 볼 수 있습니다.`:none?"이 대학은 2026 합격자 성적을 찾지 못했습니다. 맨 위의 '2028 전형'에서 전형을 볼 수 있습니다.":S.a.length&&!S.a.some(k=>HS.has(k))?`${aS(3)}에는 아직 합격자 성적 자료가 있는 대학이 없습니다. 아래 대학의 2028 전형을 보세요.`:nr.length?`고른 지역(${aS(3)})에는 맞는 모집단위가 없습니다. 지역을 전국으로 바꾸면 ${nr.length.toLocaleString()}개가 있습니다.`:'맞는 모집단위가 없습니다. 검색어를 줄이거나 분야와 전형 선택을 풀어 보세요.';
  const mj=S.o==='near'&&g!=null&&!m?'내신과 가까운 순':S.o==='rate'&&!m?'경쟁률 낮은 순':js()?'백분위 높은 순':'합격선 높은 순';$('ap').innerHTML=r.length?`보는 중: <strong>${[gN(),S.t===''?'교과와 종합':T.find(x=>x[0]===S.t)[1],S.u!==''?D.univ[S.u][0]:'',S.a.length?aS(4):'',S.f?'등록금 전액 지원':'',S.q.trim()?`'${esc(S.q.trim())}' 검색`:'',mj].filter(Boolean).join(' · ')}</strong>`:'';if(oth?.[1])$('ap').innerHTML+=`${r.length?'<br>':''}${oth[0]} ${oth[1].toLocaleString()}개는 꺼져 있습니다. 위의 '${oth[0]}'을 누르면 함께 봅니다.`.replace("'교과'을","'교과'를");
  const ne=base.filter(o=>rk(o)===1).length;$('ez').hidden=!ne;const al=!S.e&&base.every(o=>rk(o));$('ez').innerHTML=ne?al?'<span><b aria-hidden="true">!</b> 성적이 있는 줄은 모두 유리한 과목만 계산한 값입니다</span>':`<span><b aria-hidden="true">!</b> 유리한 과목만 계산한 ${ne.toLocaleString()}개는 ${S.e?'다른 대학과 직접 비교할 수 없습니다':S.o==='rate'&&!m?'숫자 아래에 표시했습니다':'끝에 따로 모았습니다'}</span><button type="button" aria-pressed="${!!S.e}">${S.e?'전체 보기':'따로 보기'}</button>`:'';
  reg();$('hd').hidden=m||tr||!r.length;$('mk').hidden=!r.length;$('list').className=tr?'cards':'';{const f=tr?card:o=>row(o,g);cur=m?null:{r,f};$('list').innerHTML=m?map(r,g):eza(r,f)}$('more').hidden=m||r.length<=S.n;watch();spy();plans();cmp()}
 function ffb(){const b=$('fb');b.hidden=!S.f;$('fr').checked=!!S.f;$('frn').textContent=`${FU.size}곳`;if(!S.f||b.children.length)return;
  b.innerHTML=`<h2>지방 국립대 30곳, 신입생 등록금 전액 지원</h2><ul><li><b>대상</b>: 수도권을 뺀 지방 국립대 30곳. 의·치·한의·약·수의대는 빠집니다. 공립대와 UNIST 같은 특별법 대학도 대상이 아닙니다.</li><li><b>학년</b>: 2027학년도 신입생부터 시작해 2028년 1~2학년, 2030년 전 학년으로 넓힐 계획입니다. 2027년 예산은 12월 2일 국회를 통과했습니다(${lk('https://www.imaeil.com/page/view/2026120312350744900','매일신문')}). 2028년 예산은 아직 정해지지 않았습니다.</li><li><b>소득</b>: 보지 않습니다. 다만 국가장학금 신청과 소득 구간 심사, 추가 지원 약정은 해야 합니다.</li><li><b>성적</b>: 첫 학기는 없음. 다음 학기부터 직전 학기 12학점 이상, 80점 이상(기초·차상위 70점).</li><li><b>돌려줘야 하는 경우</b>: 자퇴하거나 제적되면 입학 때부터 받은 추가 지원금을 모두 환수합니다. 반수를 생각하는 학생은 꼭 확인하세요.</li><li><b>2027학년도 1학기 신청</b>: 1차는 2027년 1월 7일 18시까지, 2차는 2월 2일~3월 16일입니다(일정은 바뀔 수 있음). 1차는 대학이 정해지지 않아도 신청할 수 있습니다.</li></ul><p class="n" style="margin-top:8px">출처: ${lk(KO,'한국장학재단 안내')}, ${lk(KN,'한국장학재단 공지(2026.9.2)')}, ${lk('http://ipsi.kongju.ac.kr/download/viewer/1795591771938/index.html','국립공주대 안내문')}. 2026년 12월 23일 확인.</p>`}
 function reg(){$('a').textContent=aS(3);
- const w=(S.a.length||S.f)&&S.u===''?D.univ.map((u,i)=>i).filter(i=>!D.univ[i][5]&&inA(UA[i])&&(!S.f||FU.has(i))):[];ffb();$('au').hidden=!w.length;$('au').innerHTML=w.length?`${S.f?(S.a.length?'이 지역의 전액 지원 대학':'전액 지원 대학')+' 가운데 합격자 성적 없이':'이 지역에서 합격자 성적 없이'} 2028 전형만 있는 대학 ${w.length}곳: ${w.map(i=>`<button type="button" data-u="${i}">${esc(D.univ[i][0])}</button>`).join('')}`:'';
+ const w=S.m!=='p'&&(S.a.length||S.f)&&S.u===''?D.univ.map((u,i)=>i).filter(i=>!D.univ[i][5]&&inA(UA[i])&&(!S.f||FU.has(i))):[];ffb();$('au').hidden=!w.length;$('au').innerHTML=w.length?`${S.f?(S.a.length?'이 지역의 전액 지원 대학':'전액 지원 대학')+' 가운데 합격자 성적 없이':'이 지역에서 합격자 성적 없이'} 2028 전형만 있는 대학 ${w.length}곳: ${w.map(i=>`<button type="button" data-u="${i}">${esc(D.univ[i][0])}</button>`).join('')}`:'';
  const p=$('rg');if(p.hidden)return;
  if(!p.children.length)p.innerHTML=BL.map(([n,v])=>`<div class="sd" role="group" aria-label="${n}"><button type="button" data-b="${n}">${n}</button><div>${v.map(d=>`<label><input type="checkbox" value="${d}"><span>${d} <small>${HS.has(d)?'':'자료 없음'}</small></span></label>`).join('')}</div></div>`).join('')+'<div class="rf"><p class="n">숫자는 지금 고른 전형과 분야의 모집단위 수입니다. 캠퍼스가 나뉜 대학은 학과가 있는 캠퍼스로 찾고, 두 지역에서 수업하는 학과는 양쪽에 모두 나옵니다.</p><button type="button" data-b="">전국으로</button><button type="button" data-z></button></div>';
- const c={};for(const o of nr)for(const k of o.as)c[k]=(c[k]||0)+1;
- for(const e of p.querySelectorAll('input')){e.checked=S.a.includes(e.value);if(HS.has(e.value))e.parentNode.querySelector('small').textContent=(c[e.value]||0).toLocaleString()}
+ const M=S.m==='p',c={};if(M)for(const x of PX||[])for(const k of UA[x.i])c[k]=(c[k]||0)+1;else for(const o of nr)for(const k of o.as)c[k]=(c[k]||0)+1;
+ for(const e of p.querySelectorAll('input')){e.checked=S.a.includes(e.value);e.parentNode.querySelector('small').textContent=M||HS.has(e.value)?(c[e.value]||0).toLocaleString():'자료 없음'}p.querySelector('.rf p').textContent=M?'숫자는 그 지역에 캠퍼스가 있는 대학의 2028 전형 수입니다. 캠퍼스가 여러 곳인 대학은 각 지역에 모두 나옵니다.':'숫자는 지금 고른 전형과 분야의 모집단위 수입니다. 캠퍼스가 나뉜 대학은 학과가 있는 캠퍼스로 찾고, 두 지역에서 수업하는 학과는 양쪽에 모두 나옵니다.';
  for(const [n,v] of BL)p.querySelector(`[data-b="${n}"]`).setAttribute('aria-pressed',all(v));
- p.querySelector('[data-z]').textContent=`${nr.filter(o=>inA(o.as)).length.toLocaleString()}개 보기`}
+ p.querySelector('[data-z]').textContent=M?'결과 보기':`${nr.filter(o=>inA(o.as)).length.toLocaleString()}개 보기`}
 const setA=(v,on)=>{S.a=SD.filter(k=>v.includes(k)?on:S.a.includes(k));S.n=30;draw()},openR=on=>{$('rg').hidden=!on;$('a').setAttribute('aria-expanded',on);if(on)reg()};
 $('a').addEventListener('click',()=>openR($('rg').hidden));
 $('fr').addEventListener('change',e=>{S.f=e.target.checked;S.n=30;draw()});
 $('rg').addEventListener('change',e=>setA([e.target.value],e.target.checked));
-$('rg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('z'in b.dataset){openR(false);$('a').focus({preventScroll:true});$('cnt').scrollIntoView({block:'start'})}else if(!b.dataset.b)setA(SD,false);else{const v=BL.find(x=>x[0]===b.dataset.b)[1];setA(v,!all(v))}});
+$('rg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('z'in b.dataset){openR(false);$('a').focus({preventScroll:true});$(S.m==='p'?'pn':'cnt').scrollIntoView({block:'start'})}else if(!b.dataset.b)setA(SD,false);else{const v=BL.find(x=>x[0]===b.dataset.b)[1];setA(v,!all(v))}});
 $('rg').addEventListener('keydown',e=>{if(e.key==='Escape'){openR(false);$('a').focus()}});
-$('au').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.u=b.dataset.u;S.n=30;sync();draw();$('pl').scrollIntoView({block:'start'})}});
+$('au').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.u=b.dataset.u;S.m='p';S.y='';S.c=[];S.n=30;sync();draw();$('pn').scrollIntoView({block:'start'})}});
+$('md').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.m=b.dataset.m;S.n=30;shut();draw()}});
+$('pt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.y=b.dataset.y;draw();$('pt').querySelector(`[data-y="${S.y}"]`).focus({preventScroll:true})}});
+$('pc').addEventListener('change',e=>{const k=e.target.value;S.c=e.target.checked?[...S.c,k]:S.c.filter(x=>x!==k);draw()});
+$('pq').addEventListener('toggle',e=>{const d=e.target;if(!d.open||d.children.length>1)return;if(d.dataset.x){const[i,k]=d.dataset.x.split(',');d.insertAdjacentHTML('beforeend',`<div>${psec(X.plan[i][k])}</div>`)}else if(d.dataset.fe)d.insertAdjacentHTML('beforeend',`<div>${fee(+d.dataset.fe)}<section><h4>위치</h4><p>${esc(ul(D.univ[d.dataset.fe]))}${D.univ[d.dataset.fe][5]?'':' (대표 캠퍼스 기준)'}</p></section></div>`)},true);
+$('pq').addEventListener('click',e=>{const b=e.target.closest('[data-cu]');if(b){S={...S,m:'',u:b.dataset.cu,q:'',G:-1,n:30};sync();draw();$('cnt').scrollIntoView({block:'start'})}});
 const F=['q','g','s','u','o'];
 function sync(){for(const i of F)$(i).value=S[i]}
 const op=f=>D.univ.map((u,i)=>[u,i]).filter(([u])=>f(u)).map(([u,i])=>`<option value="${i}">${esc(u[0])}</option>`).join('');
 $('u').innerHTML='<option value="">전체</option><optgroup label="합격자 성적 있음">'+op(u=>u[5])+'</optgroup><optgroup label="2028 전형만 있음">'+op(u=>!u[5])+'</optgroup>';
 $('nt').innerHTML=D.univ.filter(u=>u[5]&&u[2]&&u[0]!=='홍익대(세종)').map(u=>`<li><strong>${esc(u[0])}</strong> ${esc(u[2])}</li>`).join('');
 $('no').textContent='2028 전형만 있고 합격자 성적은 없는 대학: '+D.univ.filter(u=>!u[5]).map(u=>u[0]).join(', ');
-for(const i of F)$(i).addEventListener(i==='q'||i==='g'?'input':'change',()=>{S[i]=$(i).value;S.n=30;if((i==='q'&&S.q)||(i==='u'&&S.u))S.G=-1;if(i==='g'||i==='s')S.v='';draw()});
+for(const i of F)$(i).addEventListener(i==='q'||i==='g'?'input':'change',()=>{S[i]=$(i).value;S.n=30;if(i==='u'&&S.u&&!D.univ[S.u][5]&&S.m!=='p'){S.m='p';S.y='';S.c=[]}if((i==='q'&&S.q)||(i==='u'&&S.u))S.G=-1;if(i==='g'||i==='s')S.v='';draw()});
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('q').addEventListener('beforeinput',e=>{comp=e.isComposing});
 $('q').addEventListener('compositionend',()=>{if(comp){comp=false;draw()}});
